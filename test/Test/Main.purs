@@ -32,6 +32,18 @@ specs = describe "Harmonica" do
   it "doesn't overshoot when critically damped" do
     peak (Harmonica.step critical 10.0) `shouldSatisfy` (_ <= 10.0)
 
+  it "springs a bar towards its target, as in the README" do
+    let bouncy = Harmonica.spring { fps: 60, frequency: 7.0, damping: 0.6 }
+    let bar = { position: 0.0, velocity: 0.0 }
+    let bar' = Harmonica.step bouncy 1.0 bar
+    bar'.position `shouldSatisfy` (_ > 0.0)
+
+  it "lets a ball fall down the screen" do
+    let ball = Harmonica.projectile
+          { fps: 60, position: { x: 0.0, y: 0.0, z: 0.0 }, velocity: { x: 2.0, y: -5.0, z: 0.0 }, acceleration: Harmonica.terminalGravity }
+    let landed = frames 120 Harmonica.fly ball
+    landed.position.y `shouldSatisfy` (_ > 0.0)
+
   it "times frames" do
     Harmonica.frameTime 60 `shouldSatisfy` near (1.0 / 60.0)
 
