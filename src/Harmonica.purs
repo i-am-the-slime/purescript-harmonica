@@ -1,42 +1,74 @@
--- | A PureScript wrapper for `github.com/charmbracelet/harmonica` — a tiny
--- | physics library for damped-spring animation. Pair with a renderer for
--- | natural-feeling motion (springs settle, projectiles ballistically arc).
+-- | Motion that feels physical: springs that settle, projectiles that fall.
+-- |
+-- |     bouncy = Harmonica.spring { fps: 60, frequency: 6.0, damping: 0.5 }
+-- |
+-- |     -- every frame:
+-- |     motion' = Harmonica.step bouncy target motion
 module Harmonica
   ( Spring
-  , fps
-  , newSpring
-  , update
+  , spring
+  , Motion
+  , step
+  , frameTime
+  , Projectile
+  , Point
+  , projectile
+  , fly
+  , gravity
+  , terminalGravity
   ) where
 
-import Data.Function.Uncurried (Fn3, Fn4, runFn3, runFn4)
+import Prelude
 
+-- | A damped spring, ready to step at a frame rate.
 foreign import data Spring :: Type
 
-foreign import fpsImpl :: Int -> Number
+-- | - `fps`: how often you `step`.
+-- | - `frequency`: how stiff: higher is faster.
+-- | - `damping`: below `1.0` it bounces, `1.0` settles as fast as it can
+-- |   without bouncing, above `1.0` it creeps.
+spring :: { fps :: Int, frequency :: Number, damping :: Number } -> Spring
+spring { fps, frequency, damping } = springImpl (frameTime fps) frequency damping
 
--- | `fps n` is the delta-time corresponding to `n` frames per second.
--- | Pass the result as `deltaTime` to `newSpring`.
-fps :: Int -> Number
-fps = fpsImpl
+-- | Where something is and how fast it's going.
+type Motion = { position :: Number, velocity :: Number }
 
-foreign import newSpringImpl :: Fn3 Number Number Number Spring
+-- | One frame further towards the target.
+step :: Spring -> Number -> Motion -> Motion
+step s target { position, velocity } = stepImpl (\p v -> { position: p, velocity: v }) s position velocity target
 
--- | `newSpring deltaTime angularFrequency dampingRatio`.
--- |
--- | - `deltaTime`: seconds per simulation step (use `fps 60`).
--- | - `angularFrequency`: stiffness — higher = faster bounce.
--- | - `dampingRatio`: 0 = no friction; 1 = critically damped; >1 = overdamped.
-newSpring :: Number -> Number -> Number -> Spring
-newSpring = runFn3 newSpringImpl
+-- | Seconds per frame.
+frameTime :: Int -> Number
+frameTime = frameTimeImpl
 
-foreign import updateImpl
-  :: Fn4 Spring Number Number Number
-       { pos :: Number, vel :: Number }
+foreign import springImpl :: Number -> Number -> Number -> Spring
+foreign import stepImpl :: forall r. (Number -> Number -> r) -> Spring -> Number -> Number -> Number -> r
+foreign import frameTimeImpl :: Int -> Number
 
--- | Advance one simulation step. Returns the next position and velocity
--- | given the current pair plus the equilibrium (target) position.
-update
-  :: Spring
-  -> { pos :: Number, vel :: Number, target :: Number }
-  -> { pos :: Number, vel :: Number }
-update s { pos, vel, target } = runFn4 updateImpl s pos vel target
+type Point = { x :: Number, y :: Number, z :: Number }
+
+-- | Something thrown: where it is, how fast it goes, how it speeds up.
+type Projectile =
+  { frameTime :: Number
+  , position :: Point
+  , velocity :: Point
+  , acceleration :: Point
+  }
+
+projectile :: { fps :: Int, position :: Point, velocity :: Point, acceleration :: Point } -> Projectile
+projectile { fps, position, velocity, acceleration } = { frameTime: frameTime fps, position, velocity, acceleration }
+
+-- | One frame of flight.
+fly :: Projectile -> Projectile
+fly p = p { position = p.position `plus` scaled p.velocity, velocity = p.velocity `plus` scaled p.acceleration }
+  where
+  scaled v = { x: v.x * p.frameTime, y: v.y * p.frameTime, z: v.z * p.frameTime }
+  plus a b = { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }
+
+-- | Down, where y grows upwards.
+gravity :: Point
+gravity = { x: 0.0, y: -9.81, z: 0.0 }
+
+-- | Down, where y grows downwards, as rows on a terminal do.
+terminalGravity :: Point
+terminalGravity = { x: 0.0, y: 9.81, z: 0.0 }

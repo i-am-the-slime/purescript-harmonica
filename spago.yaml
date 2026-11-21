@@ -1,14 +1,16 @@
 package:
   name: harmonica
+  description: Harmonica spring animation for PureScript compiled to Go with Iris
   dependencies:
     - prelude
-    - functions
-  build:
-    strict: true
-    pedantic_packages: true
-
+  test:
+    main: Test.Main
+    dependencies:
+      - aff
+      - arrays
+      - effect
+      - foldable-traversable
+      - spec
 workspace:
-  package_set:
-    registry: 49.0.0
-  backend:
-    cmd: echo "uses psgo backend"
+  packageSet:
+    registry: 73.2.0
