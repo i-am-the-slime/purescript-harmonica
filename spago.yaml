@@ -1,6 +1,6 @@
 package:
   name: harmonica
-  description: Harmonica spring animation for PureScript compiled to Go with Iris
+  description: Harmonica spring animation for PureScript compiled to Go with googoo
   dependencies:
     - prelude
   test:
@@ -13,4 +13,4 @@ package:
       - spec
 workspace:
   packageSet:
-    registry: 73.2.0
+    url: https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/go-0.1.18-20261126/packages.json

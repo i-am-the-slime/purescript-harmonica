@@ -2,7 +2,7 @@
 
 Motion that feels physical, with [Harmonica](https://github.com/charmbracelet/harmonica): springs that
 settle and projectiles that fall. For PureScript compiled to Go with
-[Iris](https://github.com/i-am-the-slime/purescript-analyzer/tree/iris-go).
+[googoo](https://github.com/i-am-the-slime/iris-go-backend).
 
 ```purescript
 import Harmonica as Harmonica
@@ -28,7 +28,23 @@ ball' = Harmonica.fly ball
 `terminalGravity` points down the screen, where rows grow downwards; `gravity` points down where y
 grows upwards.
 
-[purescript-bubbletea](../purescript-bubbletea)'s `Deploy` example springs its progress bar.
+[purescript-bubbletea](https://github.com/i-am-the-slime/purescript-bubbletea)'s `Deploy` example springs its progress bar.
+
+## Getting it
+
+Take the [Go package set](https://github.com/rowtype-yoga/purescript-go-package-sets) and add `harmonica` from here:
+
+```yaml
+workspace:
+  packageSet:
+    url: https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/go-0.1.18-20261126/packages.json
+  extraPackages:
+    harmonica:
+      git: https://github.com/i-am-the-slime/purescript-harmonica.git
+      ref: v0.1.0
+```
+
+You need googoo 0.1.18-go.3 or newer and Go 1.27.
 
 ## Changes from the old bindings
 
@@ -38,5 +54,8 @@ grows upwards.
 
 ## Go only
 
-There are no `.js` files: this package only works with Iris's Go backend. Run `./test.sh` for the
-specs.
+There are no `.js` files: this package only works with googoo's Go backend. The specs:
+
+```bash
+googoo run --go -p harmonica --main Test.Main
+```
