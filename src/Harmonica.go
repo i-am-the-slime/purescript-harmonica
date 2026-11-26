@@ -13,4 +13,4 @@ func StepImpl[R any](motion func(float64) func(float64) R, s harmonica.Spring, p
 	return motion(nextPosition)(nextVelocity)
 }
 
-func FrameTimeImpl(fps int32) float64 { return harmonica.FPS(int(fps)) }
+func FrameTimeImpl(fps int) float64 { return harmonica.FPS(fps) }

@@ -37,14 +37,14 @@ Take the [Go package set](https://github.com/rowtype-yoga/purescript-go-package-
 ```yaml
 workspace:
   packageSet:
-    url: https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/go-0.1.18-20261126/packages.json
+    url: https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/go-0.1.18-20261126.3/packages.json
   extraPackages:
     harmonica:
       git: https://github.com/i-am-the-slime/purescript-harmonica.git
-      ref: v0.1.0
+      ref: v0.2.0
 ```
 
-You need googoo 0.1.18-go.3 or newer and Go 1.27.
+You need googoo 0.1.18-go.5 or newer and Go 1.27.
 
 ## Changes from the old bindings
 
